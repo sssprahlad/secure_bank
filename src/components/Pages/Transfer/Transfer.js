@@ -17,6 +17,7 @@ const Transfer = () => {
 
     });
     const [paymentSuccess, setPaymentSuccess] = useState(false);
+    const [insufficientFunds, setInsufficientFunds] = useState(false);
 
 
     console.log(user);
@@ -44,6 +45,7 @@ const Transfer = () => {
         if (paymentSuccess) {
             setTimeout(() => {
                 setPaymentSuccess(false);
+                setInsufficientFunds(false);
                 setSelectedFromUser(null);
                 setSelectedToUser(null);
                 setTransferDetails({
@@ -58,6 +60,12 @@ const Transfer = () => {
     
 
     const handleTransferAmount = async () => {
+        const transferAmount = Number(transferDetails.transferAmount)
+        if (transferAmount <= 0 || selectedFromUser?.balance < transferAmount) {
+            setInsufficientFunds(true)
+            return
+        }
+        setInsufficientFunds(false)
         console.log("Transfer Amount", transferDetails);
         try {
             const response = await fetch(
@@ -122,10 +130,11 @@ const Transfer = () => {
                 </div>
                 <div className="form-group">
                     <label htmlFor="amount">Amount  {transferDetails?.transferAmount ? `: ${transferDetails?.transferAmount}` : ''}</label>
-                    <input type="number" id="amount" placeholder="Enter amount" onChange={(e) => setTransferDetails({ ...transferDetails, transferAmount: e.target.value })} required/>
+                    <input type="number" id="amount" placeholder="Enter amount" onChange={(e) => { setTransferDetails({ ...transferDetails, transferAmount: e.target.value }); setInsufficientFunds(false) }} required/>
                 </div>
                 <button type="button" className="transfer-btn" disabled={!transferDetails?.selectedFromAccount || !transferDetails?.selectedToAccount || !transferDetails?.transferAmount} onClick={() => handleTransferAmount()}>Transfer</button>
             </form>
+            {insufficientFunds && <div className="error-message">Insufficient funds. Available balance: {selectedFromUser?.balance}</div>}
             {paymentSuccess && <div className="payment-success">Payment transferred Successfully</div>}
         </div>
     )
