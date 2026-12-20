@@ -9,6 +9,7 @@ const BankDetails = () => {
   const [popupAction, setPopupAction] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
   const [amount, setAmount] = useState('');
+  const [insufficientFunds, setInsufficientFunds] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -42,6 +43,7 @@ const BankDetails = () => {
     setPopupAction(action);
     setSelectedUser(userData);
     setAmount('');
+    setInsufficientFunds(false);
     setShowPopup(true);
   };
 
@@ -50,6 +52,7 @@ const BankDetails = () => {
     setPopupAction('');
     setSelectedUser(null);
     setAmount('');
+    setInsufficientFunds(false);
   };
 
   // const handleSubmit = async (e) => {
@@ -60,7 +63,13 @@ const BankDetails = () => {
   // };
 
   const handleDepositAmount = async (accountId) => {
-    console.log(`Deposit ${amount} for user ${accountId}`);
+    const enteredAmount = Number(amount)
+    if (popupAction === 'Withdraw' && (enteredAmount <= 0 || selectedUser?.balance < enteredAmount)) {
+      setInsufficientFunds(true)
+      return
+    }
+    setInsufficientFunds(false)
+    console.log(`${popupAction} ${amount} for user ${accountId}`);
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/accounts/${accountId}/${popupAction.toLowerCase()}`,
@@ -198,7 +207,7 @@ const BankDetails = () => {
                       type="number"
                       id="amount"
                       value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      onChange={(e) => { setAmount(e.target.value); setInsufficientFunds(false) }}
                       placeholder="Enter amount"
                       min="0"
                       step="0.01"
@@ -209,6 +218,9 @@ const BankDetails = () => {
                     <p><strong>Account:</strong> {selectedUser?.accountHolderName}</p>
                     <p><strong>Current Balance:</strong> {selectedUser?.balance}/-</p>
                   </div>
+                  {insufficientFunds && (
+                    <p className="error-message">Insufficient funds. Available balance: {selectedUser?.balance}</p>
+                  )}
                   <div className="popup-actions">
                     <button type="button" className="cancel-btn-secondary" onClick={handleClosePopup}>
                       Cancel

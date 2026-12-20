@@ -537,3 +537,8 @@ td button:last-child:hover {
     background: #f7fafc;
     border-color: #cbd5e0;
 }
+.error-message {
+    color: #e53e3e;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
