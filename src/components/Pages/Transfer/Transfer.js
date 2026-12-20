@@ -28,7 +28,7 @@ const Transfer = () => {
             );
             const data = await response.json();
             console.log(data);
-            setUser(data);
+            setUser(Array.isArray(data) ? data : []);
 
         } catch (error) {
             console.log(error);

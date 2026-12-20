@@ -22,7 +22,7 @@ const BankDetails = () => {
       const data = await response.json();
 
       console.log(data);
-      const normalizedData = Array.isArray(data) ? data : [data];
+      const normalizedData = Array.isArray(data) ? data : [];
 
       setUser(normalizedData);
 
@@ -79,8 +79,10 @@ const BankDetails = () => {
 
       console.log(data);
 
-      handleClosePopup();
-      fetchAllBankCustomers();
+      if (response.ok) {
+        handleClosePopup();
+        fetchAllBankCustomers();
+      }
 
     } catch (error) {
       console.log(error);

@@ -27,7 +27,7 @@ const WithdrawAmount = () => {
       setIsLoading(true)
       const response = await fetch(`${API_BASE_URL}/api/accounts/${accountNumber}`)
       const data = await response.json()
-      if (response.status === 400) {
+      if (!response.ok) {
         setAccountDetails(null)
         setNotFound(true)
         setIsLoading(false)
@@ -64,7 +64,7 @@ const WithdrawAmount = () => {
         }),
       })
       const data = await response.json()
-      if (response.status === 400) {
+      if (!response.ok) {
         setAccountDetails(null)
         setNotFound(true)
         setIsLoading(false)
