@@ -10,10 +10,12 @@ const WithdrawAmount = () => {
   const [notFound, setNotFound] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [depositAmount, setDepositAmount] = useState("")
+  const [insufficientBalance, setInsufficientBalance] = useState(false)
 
   useEffect(() => {
     setNotFound(false)
     setAccountDetails(null)
+    setInsufficientBalance(false)
   }, [accountNumber])
 
 
@@ -38,12 +40,18 @@ const WithdrawAmount = () => {
       console.error("Error getting account details:", error)
       setNotFound(true)
       setIsLoading(false)
-    }
+      }
   }
 
   const handleWithdrawAmount = async (e) => {
     e.preventDefault()
     console.log("Withdrawing amount for:", accountNumber)
+    const amount = Number(depositAmount)
+    if (!accountDetails || accountDetails.balance < amount || amount <= 0) {
+      setInsufficientBalance(true)
+      return
+    }
+    setInsufficientBalance(false)
     try {
       setIsLoading(true)
       const response = await fetch(`${API_BASE_URL}/api/accounts/${accountNumber}/withdraw`, {
@@ -52,7 +60,7 @@ const WithdrawAmount = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: depositAmount,
+          amount: amount,
         }),
       })
       const data = await response.json()
@@ -67,7 +75,7 @@ const WithdrawAmount = () => {
       setIsLoading(false)
       setDepositAmount("")
     } catch (error) {
-      console.error("Error depositing amount:", error)
+      console.error("Error withdrawing amount:", error)
       setNotFound(true)
       setIsLoading(false)
     }
@@ -96,7 +104,10 @@ const WithdrawAmount = () => {
           <label className="amount-label" htmlFor="amount">Enter Amount to Withdraw</label>
           <input className="amount-input" type="number" id="amount" min={0} placeholder="Enter amount" name="amount" required value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
           <button className="deposit-button" type="submit">Withdraw</button>
-          <button className="clear-button" type="button" onClick={() => setDepositAmount("")}>Clear</button>
+          <button className="clear-button" type="button" onClick={() => { setDepositAmount(""); setInsufficientBalance(false) }}>Clear</button>
+          {insufficientBalance && (
+            <p className="error-message">Insufficient balance. Available balance: {accountDetails.balance}</p>
+          )}
         </form>
       )}
       {notFound && (
